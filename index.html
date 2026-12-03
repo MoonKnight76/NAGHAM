@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نَغَم | NAGHAM 1.0</title>
+<style>
+:root{--bg:#f6f3ee;--fg:#1d1a16;--card:#fff;--mut:#6b645a;--ac:#9a6b2f;--bd:#ddd5c8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14120f;--fg:#efe9df;--card:#1f1b16;--mut:#a79d8e;--ac:#d9a45c;--bd:#3a332a}}
+:root[data-theme="dark"]{--bg:#14120f;--fg:#efe9df;--card:#1f1b16;--mut:#a79d8e;--ac:#d9a45c;--bd:#3a332a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;line-height:1.7}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{margin:0;font-size:2rem;color:var(--ac)}
+.sub{color:var(--mut);margin:0 0 18px}
+.by{direction:ltr;text-align:right;font-style:italic;letter-spacing:.12em;color:var(--ac);margin:-4px 0 6px;font-size:.95rem}
+footer{direction:ltr;text-align:center;color:var(--mut);margin-top:24px;font-size:.9rem;letter-spacing:.1em}
+footer b{color:var(--ac);font-style:italic}
+section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.1rem}
+textarea,input[type=text]{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:10px;font:inherit}
+textarea{min-height:80px;resize:vertical}
+button{background:var(--ac);color:var(--bg);border:0;border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer;margin:8px 0 0 8px}
+button.alt{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.notes{direction:ltr;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.n{border:1px solid var(--bd);border-radius:8px;padding:2px 8px;font-size:.85rem;text-align:center}
+.n b{display:block;font-size:1rem;direction:rtl}
+.n.r{color:var(--mut);border-style:dashed}
+.out{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:10px;word-break:break-all;direction:ltr;font-family:monospace;font-size:.8rem;max-height:120px;overflow:auto}
+.res{font-size:1.5rem;margin-top:10px;min-height:2rem}
+.tbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;direction:ltr}
+label{margin-inline-end:12px}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>نَغَم · NAGHAM</h1>
+<div class="by">☾ By Moon</div>
+<p class="sub">اللغة الموسيقية العربية · الإصدار 2.0 · الدقة أولًا</p>
+
+<section>
+<h2>١. نص ← موسيقى</h2>
+<textarea id="txt" placeholder="اكتب رسالتك بالعربية">سلام، إشتقت إليك.</textarea>
+<label><input type="checkbox" id="cin" checked> الوضع السينمائي (وتريات وصدى وأرابيسك في قناة منفصلة)</label>
+<br>
+<label><input type="checkbox" id="smo"> تنعيم للاستماع فقط (يسحب النغمات إلى سلّم هادئ؛ لا يصلح للفك بالأذن)</label><br><button id="enc">حوّل وأظهر النوتات</button>
+<button class="alt" id="play">▶ استمع</button>
+<button class="alt" id="stop">■ إيقاف</button>
+<div class="notes" id="notes"></div>
+<div class="out" id="b64" hidden></div>
+<small id="info"></small>
+</section>
+
+<section>
+<h2>٢. موسيقى ← نص</h2>
+<p class="sub" style="margin-bottom:8px">الصق ملف MIDI بصيغة Base64 (من الأعلى) أو ارفع ملف .mid</p>
+<textarea id="in" dir="ltr" placeholder="Base64 of MIDI"></textarea>
+<input type="file" id="file" accept=".mid,.midi">
+<br>
+<button id="dec">فكّ الرسالة</button>
+<div class="res" id="res"></div>
+</section>
+
+<section>
+<h2>٣. مرجع الأبجدية</h2>
+<div class="tbl" id="tbl"></div>
+<p><small>القواعد: كل حرف نغمة تدوم نبضة (80 BPM) على القناة 1. مسافة = سكتة 3 نبضات، فاصلة = 4، نقطة = 5، ؟ = 6، ! = 7. الإصدار 2.0: الهمزات (ء أ إ آ ؤ ئ) وة وى والتشكيل (فتحة ضمة كسرة سكون شدة وتنوين) والأرقام ٠–٩ لها نغمات مستقلة في المنطقة المنخفضة (E1–F♯3)، وتلي علامة التشكيل حرفها مباشرة. الأرقام الغربية تُعرض عند الفك بالأرقام العربية. نهاية الرسالة = النغمة C3. التناغم السينمائي على قناة منفصلة ولا يؤثر على الفك. لم يعد هناك توحيد للأشكال: النص يُستعاد حرفيًا.</small></p>
+</section>
+<footer>NAGHAM 2.0 · ☾ <b>By Moon</b></footer>
+</main>
+<script>
+const L="ابتثجحخدذرزسشصضطظعغفقكلمنهوي",END=48,PPQ=480,BPM=80;
+const NM=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+const nn=n=>NM[n%12]+(Math.floor(n/12)-1);
+const $=id=>document.getElementById(id);
+const EXT="ءأإآؤئةى\u064E\u064F\u0650\u0652\u0651\u064B\u064C\u064D٠١٢٣٤٥٦٧٨٩";
+const SY={},INV={};
+[...L].forEach((c,i)=>{SY[c]=60+i;INV[60+i]=c});
+{let n=28;[...EXT].forEach(c=>{if(n===END)n++;SY[c]=n;INV[n]=c;n++})}
+const isMk=c=>/[\u064B-\u0652]/.test(c);
+const norm=s=>s.replace(/,/g,"،").replace(/\?/g,"؟").replace(/[\n\t]/g," ").replace(/ـ/g,"").replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]).replace(/۔/g,".");
+const RESTS={" ":3,"،":4,".":5,"؟":6,"!":7};
+let seq=[],total=0;
+
+function parse(text){
+  seq=[];let t=0,pend=0;
+  for(const c of norm(text)){
+    const i=SY[c];
+    if(i!==undefined){seq.push({n:i,t:t+pend});t+=pend+1;pend=0;}
+    else if(RESTS[c]&&seq.length){pend=Math.max(pend,RESTS[c]);seq.last=c;}
+  }
+  // record rest symbols for display
+  seq.push({n:END,t:t+pend});total=t+pend+1;
+}
+function vlq(v){const b=[v&127];while(v>>=7)b.unshift((v&127)|128);return b}
+function buildMidi(cin){
+  const ev=[];
+  for(const s of seq){ev.push({t:s.t*PPQ,o:1,b:[0x90,s.n,90]});ev.push({t:s.t*PPQ+Math.round(PPQ*.9),o:0,b:[0x80,s.n,0]});}
+  if(cin){
+    ev.push({t:0,o:0,b:[0xC1,48]});
+    const ch=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
+    for(let k=0;k*4<total;k++)for(const n of ch[k%4]){ev.push({t:k*4*PPQ,o:1,b:[0x91,n,50]});ev.push({t:(k*4+4)*PPQ-10,o:0,b:[0x81,n,0]});}
+  }
+  ev.sort((a,b)=>a.t-b.t||a.o-b.o);
+  const tr=[0,0xFF,0x51,3,0x0B,0x71,0xB0];let last=0;
+  for(const e of ev){tr.push(...vlq(e.t-last),...e.b);last=e.t;}
+  tr.push(0,0xFF,0x2F,0);
+  const hd=[0x4D,0x54,0x68,0x64,0,0,0,6,0,0,0,1,PPQ>>8,PPQ&255];
+  const n=tr.length,tk=[0x4D,0x54,0x72,0x6B,n>>>24,(n>>16)&255,(n>>8)&255,n&255];
+  return new Uint8Array([...hd,...tk,...tr]);
+}
+function decode(u){
+  const r=(p,n)=>{let v=0;for(let i=0;i<n;i++)v=v*256+u[p+i];return v};
+  if(String.fromCharCode(...u.slice(0,4))!=="MThd")throw 0;
+  const ppq=r(12,2);let p=14;const on=[];
+  while(p<u.length){
+    const len=r(p+4,4);let q=p+8,end=q+len,t=0,st=0;
+    while(q<end){
+      let d=0,b;do{b=u[q++];d=d*128+(b&127)}while(b&128);t+=d;
+      if(u[q]&128)st=u[q++];
+      if(st===0xFF){q++;let l=0;do{b=u[q++];l=l*128+(b&127)}while(b&128);q+=l;}
+      else if(st===0xF0||st===0xF7){let l=0;do{b=u[q++];l=l*128+(b&127)}while(b&128);q+=l;}
+      else{const h=st>>4,ch=st&15,two=h!==0xC&&h!==0xD;
+        if(h===9&&ch===0&&u[q+1]>0)on.push({t:t/ppq,n:u[q]});
+        q+=two?2:1;}
+    }
+    p=end;
+  }
+  on.sort((a,b)=>a.t-b.t);
+  let out="";
+  for(let i=0;i<on.length;i++){
+    const n=on[i].n;if(n===END)break;
+    const ch=INV[n];if(!ch)continue;out+=ch;
+    const nx=on[i+1];if(nx){const g=Math.round(nx.t-on[i].t)-1;
+      if(g===3)out+=" ";else if(g===4)out+="،";else if(g===5)out+=".";else if(g===6)out+="؟";else if(g===7)out+="!";}
+  }
+  return out;
+}
+const b64e=u=>{let s="";u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0));
+
+$("enc").onclick=()=>{
+  parse($("txt").value);
+  const box=$("notes");box.innerHTML="";
+  let prev=-1;
+  for(const s of seq){
+    const gap=prev<0?0:s.t-prev-1;
+    if(gap>0){const d=document.createElement("div");d.className="n r";d.innerHTML="<b>سكتة</b>"+gap;box.append(d);}
+    const d=document.createElement("div");d.className="n";
+    const ch=INV[s.n];d.innerHTML=s.n===END?"<b>■</b>"+nn(s.n):"<b>"+(isMk(ch)?"\u25CC"+ch:ch)+"</b>"+nn(s.n);
+    box.append(d);prev=s.t;
+  }
+  const m=buildMidi($("cin").checked),o=$("b64");
+  o.hidden=false;o.textContent=b64e(m);
+  $("info").textContent="MIDI: "+m.length+" بايت · انسخ النص أعلاه واستخدمه في الخطوة ٢ أو في أي برنامج يقبل MIDI.";
+};
+let ctx=null,nodes=[];
+function mkVerb(){const r=ctx.sampleRate,len=Math.floor(r*3.8),b=ctx.createBuffer(2,len,r);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8);}
+  const cv=ctx.createConvolver();cv.buffer=b;return cv;}
+$("play").onclick=()=>{
+  if(!seq.length)$("enc").click();
+  $("stop").click();
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+  const bt=60/BPM,t0=ctx.currentTime+.2,cin=$("cin").checked;
+  const mst=ctx.createGain();mst.gain.value=.8;
+  const wet=ctx.createGain();wet.gain.value=cin?.6:.4;
+  const vb=mkVerb();mst.connect(ctx.destination);mst.connect(vb);vb.connect(wet);wet.connect(ctx.destination);
+  const f=n=>440*2**((n-69)/12);
+  const lpf=(hz)=>{const l=ctx.createBiquadFilter();l.type="lowpass";l.frequency.value=hz;l.connect(mst);return l};
+  const piano=(n,s,d,v)=>{const lp=lpf(2600);
+    [[1,1],[2,.45],[3,.2],[4,.08]].forEach(([m,a])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f(n)*m;
+      g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v*a,s+.012);
+      g.gain.exponentialRampToValueAtTime(.0004,s+d/Math.pow(m,.3));
+      o.connect(g).connect(lp);o.start(s);o.stop(s+d+.1);nodes.push(o);});};
+  const pad=(n,s,d,v,type)=>{const lp=lpf(900);
+    [-7,7].forEach(c=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f(n);o.detune.value=c;
+      g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+1.4);
+      g.gain.setValueAtTime(v,s+d-1.2);g.gain.exponentialRampToValueAtTime(.0004,s+d);
+      o.connect(g).connect(lp);o.start(s);o.stop(s+d+.1);nodes.push(o);});};
+  const PS=[9,0,2,4,7],smo=$("smo").checked;
+  const snap=n=>{let b=n,bd=99;for(let d=-2;d<=2;d++){if(PS.includes((n+d)%12)&&Math.abs(d)<bd){b=n+d;bd=Math.abs(d)}}return b};
+  for(const s of seq)if(s.n!==END)piano(smo?snap(s.n):s.n,t0+s.t*bt,bt*3.2,.32);
+  if(cin){const ch=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
+    for(let k=0;k*4<total+2;k++){const c=ch[k%4],s=t0+k*4*bt;
+      c.forEach(n=>pad(n,s,bt*4.6,.035,"sawtooth"));
+      pad(c[0]-12,s,bt*4.6,.09,"triangle");
+      for(let j=0;j<8;j++)piano(c[j%3]+12+(j%3===2?0:0),s+j*bt/2,bt*2,.05);}}
+};
+$("stop").onclick=()=>{nodes.forEach(o=>{try{o.stop()}catch(e){}});nodes=[]};
+const show=u=>{try{$("res").textContent=decode(u)||"(لا توجد رسالة)"}catch(e){$("res").textContent="تعذّر فك الملف: ليس MIDI متوافقًا مع NAGHAM"}};
+$("dec").onclick=()=>{try{show(b64d($("in").value))}catch(e){$("res").textContent="نص Base64 غير صالح"}};
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.arrayBuffer().then(b=>show(new Uint8Array(b)))};
+
+const tb=$("tbl");
+[...L,...EXT].forEach(c=>{const d=document.createElement("div");d.className="n";d.innerHTML="<b>"+(isMk(c)?"\u25CC"+c:c)+"</b>"+nn(SY[c]);tb.append(d)});
+$("enc").click();
+</script>
+</body>
+</html>
