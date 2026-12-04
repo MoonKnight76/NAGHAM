@@ -16,6 +16,25 @@ h1{margin:0;font-size:2rem;color:var(--ac)}
 .by{direction:ltr;text-align:right;font-style:italic;letter-spacing:.12em;color:var(--ac);margin:-4px 0 6px;font-size:.95rem}
 footer{direction:ltr;text-align:center;color:var(--mut);margin-top:24px;font-size:.9rem;letter-spacing:.1em}
 footer b{color:var(--ac);font-style:italic}
+:root{--bg:#0c1224 !important;--fg:#efe9df !important;--card:rgba(18,24,46,.72) !important;--mut:#a9b0c8 !important;--ac:#e8c27a !important;--bd:rgba(232,194,122,.28) !important}
+body{background:linear-gradient(180deg,#080c1c 0%,#131a3b 55%,#2b2040 100%) fixed;overflow-x:hidden}
+main{position:relative;z-index:1}
+section{backdrop-filter:blur(8px);animation:up .8s backwards}
+section:nth-of-type(2){animation-delay:.15s}
+section:nth-of-type(3){animation-delay:.3s}
+h1{text-shadow:0 0 24px rgba(232,194,122,.55)}
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.moon{position:absolute;top:7%;left:9%;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#f1deaa 60%,#d9bf80);box-shadow:0 0 60px 18px rgba(255,236,170,.3);animation:glow 6s ease-in-out infinite}
+.star{position:absolute;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+.fl{position:absolute;bottom:-40px;color:var(--ac);opacity:0;animation:rise linear infinite}
+.n{animation:pop .4s backwards;transition:all .2s}
+.n.on{background:var(--ac);color:#0c1224;transform:scale(1.18);box-shadow:0 0 16px var(--ac)}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 50px 14px rgba(255,236,170,.25)}50%{box-shadow:0 0 80px 26px rgba(255,236,170,.45)}}
+@keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.45}100%{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
 section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:16px}
 h2{margin:0 0 10px;font-size:1.1rem}
 textarea,input[type=text]{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:10px;font:inherit}
@@ -34,6 +53,7 @@ small{color:var(--mut)}
 </style>
 </head>
 <body>
+<div class="sky" id="sky"><div class="moon"></div></div>
 <main>
 <h1>نَغَم · NAGHAM</h1>
 <div class="by">☾ By Moon</div>
@@ -81,7 +101,7 @@ const SY={},INV={};
 const isMk=c=>/[\u064B-\u0652]/.test(c);
 const norm=s=>s.replace(/,/g,"،").replace(/\?/g,"؟").replace(/[\n\t]/g," ").replace(/ـ/g,"").replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]).replace(/۔/g,".");
 const RESTS={" ":3,"،":4,".":5,"؟":6,"!":7};
-let seq=[],total=0;
+let seq=[],total=0,chips=[];
 
 function parse(text){
   seq=[];let t=0,pend=0;
@@ -142,20 +162,20 @@ const b64d=s=>Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0));
 
 $("enc").onclick=()=>{
   parse($("txt").value);
-  const box=$("notes");box.innerHTML="";
+  const box=$("notes");box.innerHTML="";chips=[];
   let prev=-1;
   for(const s of seq){
     const gap=prev<0?0:s.t-prev-1;
     if(gap>0){const d=document.createElement("div");d.className="n r";d.innerHTML="<b>سكتة</b>"+gap;box.append(d);}
     const d=document.createElement("div");d.className="n";
     const ch=INV[s.n];d.innerHTML=s.n===END?"<b>■</b>"+nn(s.n):"<b>"+(isMk(ch)?"\u25CC"+ch:ch)+"</b>"+nn(s.n);
-    box.append(d);prev=s.t;
+    d.style.animationDelay=(chips.length*.03)+"s";chips.push(d);box.append(d);prev=s.t;
   }
   const m=buildMidi($("cin").checked),o=$("b64");
   o.hidden=false;o.textContent=b64e(m);
   $("info").textContent="MIDI: "+m.length+" بايت · انسخ النص أعلاه واستخدمه في الخطوة ٢ أو في أي برنامج يقبل MIDI.";
 };
-let ctx=null,nodes=[];
+let ctx=null,nodes=[],timers=[];
 function mkVerb(){const r=ctx.sampleRate,len=Math.floor(r*3.8),b=ctx.createBuffer(2,len,r);
   for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8);}
   const cv=ctx.createConvolver();cv.buffer=b;return cv;}
@@ -184,13 +204,14 @@ $("play").onclick=()=>{
   const PS=[9,0,2,4,7],smo=$("smo").checked;
   const snap=n=>{let b=n,bd=99;for(let d=-2;d<=2;d++){if(PS.includes((n+d)%12)&&Math.abs(d)<bd){b=n+d;bd=Math.abs(d)}}return b};
   for(const s of seq)if(s.n!==END)piano(smo?snap(s.n):s.n,t0+s.t*bt,bt*3.2,.32);
+  seq.forEach((s,i)=>{timers.push(setTimeout(()=>{chips.forEach(c=>c.classList.remove("on"));if(chips[i]&&s.n!==END)chips[i].classList.add("on")},(.2+s.t*bt)*1000))});
   if(cin){const ch=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
     for(let k=0;k*4<total+2;k++){const c=ch[k%4],s=t0+k*4*bt;
       c.forEach(n=>pad(n,s,bt*4.6,.035,"sawtooth"));
       pad(c[0]-12,s,bt*4.6,.09,"triangle");
       for(let j=0;j<8;j++)piano(c[j%3]+12+(j%3===2?0:0),s+j*bt/2,bt*2,.05);}}
 };
-$("stop").onclick=()=>{nodes.forEach(o=>{try{o.stop()}catch(e){}});nodes=[]};
+$("stop").onclick=()=>{nodes.forEach(o=>{try{o.stop()}catch(e){}});nodes=[];timers.forEach(clearTimeout);timers=[];chips.forEach(c=>c.classList.remove("on"))};
 const show=u=>{try{$("res").textContent=decode(u)||"(لا توجد رسالة)"}catch(e){$("res").textContent="تعذّر فك الملف: ليس MIDI متوافقًا مع NAGHAM"}};
 $("dec").onclick=()=>{try{show(b64d($("in").value))}catch(e){$("res").textContent="نص Base64 غير صالح"}};
 $("file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.arrayBuffer().then(b=>show(new Uint8Array(b)))};
@@ -198,6 +219,12 @@ $("file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.arrayBuffer().th
 const tb=$("tbl");
 [...L,...EXT].forEach(c=>{const d=document.createElement("div");d.className="n";d.innerHTML="<b>"+(isMk(c)?"\u25CC"+c:c)+"</b>"+nn(SY[c]);tb.append(d)});
 $("enc").click();
+(()=>{const sky=$("sky"),G=["♪","♫","♩","♬"];
+for(let i=0;i<70;i++){const s=document.createElement("i");s.className="star";const z=Math.random()*2+1;
+s.style.cssText="left:"+Math.random()*100+"%;top:"+Math.random()*85+"%;width:"+z+"px;height:"+z+"px;animation-delay:"+Math.random()*3+"s;animation-duration:"+(2+Math.random()*3)+"s";sky.append(s);}
+for(let i=0;i<14;i++){const s=document.createElement("span");s.className="fl";s.textContent=G[i%4];
+s.style.cssText="left:"+Math.random()*96+"%;font-size:"+(16+Math.random()*22)+"px;animation-duration:"+(14+Math.random()*14)+"s;animation-delay:-"+Math.random()*20+"s";sky.append(s);}
+})();
 </script>
 </body>
 </html>
